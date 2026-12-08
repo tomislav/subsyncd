@@ -147,7 +147,7 @@ Every downloaded subtitle file is normalized before selection (`normalizeSubtitl
 
 ### Decoding and conversion
 
-- Text is decoded as UTF-8, UTF-16 with a byte order mark, or a Windows codepage: Windows-1251 when bytes 0xC0–0xFF (its Cyrillic letters) outnumber ASCII letters more than two to one, otherwise Windows-1250.
+- Text is decoded as UTF-8, UTF-16 with a byte order mark, or a Windows codepage. Both codepages put letters at bytes 0xC0–0xFF; each such byte that touches an ASCII letter counts for Windows-1250 (an accented letter in a Latin word), and each that touches only another such byte counts for Windows-1251 (a Cyrillic word). Windows-1251 wins when it has more; markup, headers and Latin lines count for neither, and a file with no evidence stays Windows-1250.
 - A MicroDVD `.sub` (first line `{frame}{frame}`) is converted to SRT when it states its frame rate in a `{1}{1}25.000` or `{0}{0}` header; a decimal comma (`23,976`) and a trailing Ctrl-Z are accepted. A leading `/` or lowercase `{y:i}` italicizes its line, an uppercase `{Y:i}` the whole cue.
 - An unconvertible `.sub` (such as binary VobSub) is ignored like any extra file and not counted as skipped, so `single_generic` still selects the real subtitle beside it. An extensionless download is checked for MicroDVD by content. A converted `Movie.sub` is named `Movie.sub.srt`.
 

@@ -716,24 +716,41 @@ func decodeText(payload []byte) ([]byte, error) {
 
 // legacyCodepage picks the Windows codepage of a subtitle that is not
 // Unicode: Windows-1251 when it is written in Cyrillic, otherwise
-// Windows-1250. Windows-1251 puts the Cyrillic alphabet at 0xC0-0xFF, so in
-// Cyrillic text those bytes far outnumber ASCII letters, which appear only in
-// markup. Latin text in Windows-1250, even Czech, keeps most of its letters
-// in ASCII.
+// Windows-1250. Both put letters at 0xC0-0xFF, so it looks at what each such
+// byte stands beside. Windows-1251 holds the whole Cyrillic alphabet there,
+// so a Cyrillic word is a run of those bytes. In Windows-1250 they are the
+// accented letters of a Latin word, which nearly always touch an ASCII
+// letter. Markup, headers and Latin lines have no such bytes and do not
+// count, so a long ASS header or a font tag on every cue cannot outvote the
+// dialogue. A file with no evidence either way stays Windows-1250.
 func legacyCodepage(payload []byte) *charmap.Charmap {
 	var cyrillic, latin int
-	for _, value := range payload {
+	for index, value := range payload {
+		if value < 0xc0 {
+			continue
+		}
+		var before, after byte
+		if index > 0 {
+			before = payload[index-1]
+		}
+		if index+1 < len(payload) {
+			after = payload[index+1]
+		}
 		switch {
-		case value >= 0xc0:
-			cyrillic++
-		case value >= 'a' && value <= 'z' || value >= 'A' && value <= 'Z':
+		case asciiLetter(before) || asciiLetter(after):
 			latin++
+		case before >= 0xc0 || after >= 0xc0:
+			cyrillic++
 		}
 	}
-	if cyrillic > 2*latin {
+	if cyrillic > latin {
 		return charmap.Windows1251
 	}
 	return charmap.Windows1250
+}
+
+func asciiLetter(value byte) bool {
+	return value >= 'a' && value <= 'z' || value >= 'A' && value <= 'Z'
 }
 
 func checksum(payload []byte) string {
