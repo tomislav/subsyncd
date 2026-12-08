@@ -26,9 +26,9 @@ RUN sh /build-ffprobe.sh "${FFMPEG_VERSION}" "${FFMPEG_SHA256}" "${TARGETARCH}"
 
 FROM ubuntu:${UBUNTU_VERSION}@${UBUNTU_DIGEST} AS lapse-release
 ARG TARGETARCH
-ARG LAPSE_VERSION=2.5.1
-ARG LAPSE_AMD64_SHA256=34312bce1ee545214c7e578d7989dd3fc39db4529c043ec61fdc6283cd7d496e
-ARG LAPSE_ARM64_SHA256=28c197121d2abab4e2dd7eb0856048b685b4247fc3296de1041f9c2d976b4014
+ARG LAPSE_VERSION=2.6.0
+ARG LAPSE_AMD64_SHA256=142e706d9593d49dd24ac6caca0638ab825151f6490daef297e3a5cac87feb0d
+ARG LAPSE_ARM64_SHA256=019dab8129d73e3f064b8b44fd5865d44719ca64599a0d92c8f1c78f4e3a4b16
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl && rm -rf /var/lib/apt/lists/*
 RUN set -eux; \
     target_arch="${TARGETARCH:-$(dpkg --print-architecture)}"; \
@@ -46,7 +46,7 @@ RUN set -eux; \
 FROM ubuntu:${UBUNTU_VERSION}@${UBUNTU_DIGEST} AS runtime
 ARG FFMPEG_VERSION=8.1
 ARG VERSION=dev
-ARG LAPSE_VERSION=2.5.1
+ARG LAPSE_VERSION=2.6.0
 LABEL org.opencontainers.image.title="subsyncd" \
       org.opencontainers.image.description="Focused, headless subtitle acquisition and synchronization service" \
       org.opencontainers.image.version="${VERSION}" \

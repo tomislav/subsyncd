@@ -52,6 +52,18 @@ func TestParseReportAcceptsVersion251DryRun(t *testing.T) {
 	}
 }
 
+// A real LAPSE 2.6.0 dry run (a 15-cue clip shifted by 2.5 s): the report
+// shape is unchanged from 2.5.1.
+func TestParseReportAcceptsVersion260DryRun(t *testing.T) {
+	result, err := parseReport(fixture(t, "solid-dry-run-v2.6.0.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Verdict != "solid" || result.Mode != "auto/shifted" || result.OffsetMS != -2642 || result.Parts != 1 || result.Splits != 0 {
+		t.Fatalf("result = %#v", result)
+	}
+}
+
 func TestParseReportRejectsMalformedOrUnsafeResults(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -228,11 +240,11 @@ func TestLapseReportsItsVersionAndRejectionBaseline(t *testing.T) {
 	lapse := newTestLapse(t, runnerFunc(func(context.Context, Command) (Execution, error) {
 		return Execution{}, nil
 	}), t.TempDir())
-	if got := lapse.CompatibilityVersion(); got != "2.5.1" {
-		t.Fatalf("CompatibilityVersion() = %q, want 2.5.1", got)
+	if got := lapse.CompatibilityVersion(); got != "2.6.0" {
+		t.Fatalf("CompatibilityVersion() = %q, want 2.6.0", got)
 	}
-	if got := lapse.RejectionBaseline(); got != "2.5.1" {
-		t.Fatalf("RejectionBaseline() = %q, want 2.5.1", got)
+	if got := lapse.RejectionBaseline(); got != "2.6.0" {
+		t.Fatalf("RejectionBaseline() = %q, want 2.6.0", got)
 	}
 }
 

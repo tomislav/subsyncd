@@ -21,7 +21,7 @@ import (
 )
 
 const (
-	CompatibilityVersion   = "2.5.1"
+	CompatibilityVersion   = "2.6.0"
 	defaultTimeout         = 30 * time.Minute
 	defaultMaxTimeout      = 4 * time.Hour
 	maximumSubtitleBytes   = 100 << 20
@@ -42,12 +42,12 @@ func (l *Lapse) CompatibilityVersion() string { return CompatibilityVersion }
 // defaults of flags subsyncd does not pass, and crash fixes all count as
 // verdict changes. When unsure, move it
 // (docs/development/providers/lapse.md#upgrading-lapse).
-const RejectionBaseline = "2.5.1"
+const RejectionBaseline = "2.6.0"
 
 // RejectionBaselineReviewedFor is the CompatibilityVersion for which the
 // keep-or-move decision on RejectionBaseline was made. A test fails until it
 // matches, so a LAPSE bump cannot skip the decision.
-const RejectionBaselineReviewedFor = "2.5.1"
+const RejectionBaselineReviewedFor = "2.6.0"
 
 func (l *Lapse) RejectionBaseline() string { return RejectionBaseline }
 
@@ -61,12 +61,12 @@ func (l *Lapse) RejectionBaseline() string { return RejectionBaseline }
 // is one full read of each film. Older generations expire by TTL like any
 // entry and are removed once empty
 // (docs/development/providers/lapse.md#upgrading-lapse).
-const SpeechCacheGeneration = "2.5.1"
+const SpeechCacheGeneration = "2.6.0"
 
 // SpeechCacheGenerationReviewedFor is the CompatibilityVersion for which the
 // keep-or-move decision on SpeechCacheGeneration was made. A test fails until
 // it matches, so a LAPSE bump cannot skip the decision.
-const SpeechCacheGenerationReviewedFor = "2.5.1"
+const SpeechCacheGenerationReviewedFor = "2.6.0"
 
 const speechCacheGenerationPrefix = "lapse-"
 
@@ -554,7 +554,7 @@ func (r lapseReport) validate() error {
 	}
 	previous := 0
 	// Split positions are ascending cue indexes counted in file order, each
-	// below "cues" (the LAPSE 2.3.1 contract, unchanged through 2.5.1).
+	// below "cues" (the LAPSE 2.3.1 contract, unchanged through 2.6.0).
 	for _, split := range r.Splits {
 		if split <= previous || split >= r.Cues {
 			return &reportCheckError{"LAPSE JSON contains invalid split positions"}
