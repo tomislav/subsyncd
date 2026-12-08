@@ -707,11 +707,33 @@ func decodeText(payload []byte) ([]byte, error) {
 	if utf8.Valid(payload) {
 		return append([]byte(nil), payload...), nil
 	}
-	decoded, _, err := transform.Bytes(charmap.Windows1250.NewDecoder(), payload)
+	decoded, _, err := transform.Bytes(legacyCodepage(payload).NewDecoder(), payload)
 	if err != nil || !utf8.Valid(decoded) {
 		return nil, fmt.Errorf("subtitle encoding is unsupported")
 	}
 	return decoded, nil
+}
+
+// legacyCodepage picks the Windows codepage of a subtitle that is not
+// Unicode: Windows-1251 when it is written in Cyrillic, otherwise
+// Windows-1250. Windows-1251 puts the Cyrillic alphabet at 0xC0-0xFF, so in
+// Cyrillic text those bytes far outnumber ASCII letters, which appear only in
+// markup. Latin text in Windows-1250, even Czech, keeps most of its letters
+// in ASCII.
+func legacyCodepage(payload []byte) *charmap.Charmap {
+	var cyrillic, latin int
+	for _, value := range payload {
+		switch {
+		case value >= 0xc0:
+			cyrillic++
+		case value >= 'a' && value <= 'z' || value >= 'A' && value <= 'Z':
+			latin++
+		}
+	}
+	if cyrillic > 2*latin {
+		return charmap.Windows1251
+	}
+	return charmap.Windows1250
 }
 
 func checksum(payload []byte) string {
